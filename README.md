@@ -1,4 +1,16 @@
 # CloudIQ
+
+## Live Application
+
+Access the publicly deployed CloudIQ platform:
+
+https://cloudiq-wej6.onrender.com
+
+No installation or AWS account is required.
+
+The application is hosted on Render. Initial loading
+may take longer when the free hosting instance is inactive.
+
 ### Intelligent Cloud Cost Optimization
 
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
