@@ -107,6 +107,10 @@
             <div class="header-actions">
                 <span class="demo-badge">Synthetic Dataset</span>
 
+                <button id="generate-data-open" class="secondary-button" disabled>
+                    Generate Fresh Data
+                </button>
+
                 <button id="refresh-button" class="primary-button">
                     Refresh Data
                 </button>
@@ -119,6 +123,38 @@
         </div>
 
         <div id="error-message" role="alert" hidden></div>
+
+        <dialog
+            id="generate-data-dialog"
+            class="generation-dialog"
+            aria-labelledby="generation-title"
+        >
+            <div class="generation-dialog-content">
+                <h2 id="generation-title">Generate Fresh Synthetic Data</h2>
+                <p>
+                    Set the number of resources for each AWS service.
+                    Use 0 to leave a service out. Each run uses a new random
+                    seed to create varied synthetic data.
+                </p>
+
+                <div id="generation-controls" class="generation-controls"></div>
+                <p id="generation-total" class="generation-summary" role="status"></p>
+                <p id="generation-error" role="alert" hidden></p>
+                <p class="disclaimer">
+                    This replaces the current dashboard dataset after generation
+                    succeeds. The maximum is 250 resources.
+                </p>
+
+                <div class="generation-dialog-actions">
+                    <button id="cancel-generation" class="secondary-button">
+                        Cancel
+                    </button>
+                    <button id="generate-data-submit" class="primary-button" disabled>
+                        Generate Dataset
+                    </button>
+                </div>
+            </div>
+        </dialog>
 
         <!-- EXECUTIVE OVERVIEW -->
 

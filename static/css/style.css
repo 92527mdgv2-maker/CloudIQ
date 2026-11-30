@@ -95,6 +95,19 @@ button:disabled { opacity: .55; cursor: wait; }
 #loading-message, #error-message { margin-bottom: 16px; padding: 14px 18px; border-radius: 14px; font-weight: 600; }
 #loading-message { background: rgba(91,140,255,.10); color: #d8e5ff; border: 1px solid rgba(91,140,255,.18); }
 #error-message { background: rgba(255,107,122,.10); color: #ffd2d7; border: 1px solid rgba(255,107,122,.18); overflow-wrap: anywhere; }
+.generation-dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; color: var(--text); background: var(--panel-strong); border: 1px solid var(--panel-border); border-radius: var(--radius-xl); box-shadow: var(--shadow); }
+.generation-dialog::backdrop { background: rgba(3,8,20,.78); backdrop-filter: blur(4px); }
+.generation-dialog-content { padding: 24px; }
+.generation-dialog-content h2 { margin-bottom: 10px; }
+.generation-dialog-content > p { color: var(--muted); line-height: 1.6; }
+.generation-controls { display: grid; gap: 10px; max-height: 42vh; overflow-y: auto; margin: 18px 0; }
+.generation-control { display: grid; grid-template-columns: minmax(0,1fr) 120px; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--panel-border); border-radius: 12px; background: rgba(255,255,255,.04); }
+.generation-control label { color: var(--muted); font-weight: 600; }
+.generation-control input { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); color: var(--text); border-radius: 10px; padding: 10px 12px; }
+.generation-control input:focus { border-color: rgba(91,140,255,.5); box-shadow: 0 0 0 4px rgba(91,140,255,.12); outline: none; }
+.generation-summary { font-weight: 700; color: var(--white) !important; }
+#generation-error { margin: 0 0 14px; padding: 12px; border-radius: 12px; background: rgba(255,107,122,.10); color: #ffd2d7 !important; border: 1px solid rgba(255,107,122,.18); overflow-wrap: anywhere; }
+.generation-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
 .page { display: none; animation: fadeUp .28s ease; }
 .page.active { display: block; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
