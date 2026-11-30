@@ -360,6 +360,56 @@ Multi-cloud support
 Advanced forecasting algorithms
 Real-time billing anomaly notifications
 
+## Version History
+
+### v1.2 - Progressive Web App
+
+Installable home screen application
+Custom CloudIQ application icons
+Standalone application experience
+Web application manifest
+Service worker integration
+Offline connection screen
+
+
+### v1.1 - Mobile Optimization
+
+Responsive mobile interface
+Adaptive dashboard layouts
+Mobile navigation menu
+Touch-friendly controls
+Responsive financial charts
+Support for different screen sizes
+
+
+### v1.0 - Initial Release
+
+Synthetic AWS datasets
+Machine learning cost forecasting
+Intelligent anomaly detection
+Cost optimization recommendations
+Interactive savings simulator
+Seven dashboard sections
+Flask REST API
+Public cloud deployment
+
+
+## Mobile Application
+
+CloudIQ can be installed directly from Safari
+on supported iPhones and iPads.
+
+
+Open the live CloudIQ website.
+Tap the Share button.
+Select Add to Home Screen.
+Enable Open as Web App if available.
+Launch CloudIQ from your home screen.
+
+
+No App Store installation is required.
+Internet access is required for financial analytics.
+
 
 ## References
 
