@@ -40,6 +40,7 @@ const COLORS = [
 
 let data = null;
 let filtered = null;
+let generationOptions = null;
 let page = "overview";
 let busy = false;
 
@@ -71,6 +72,34 @@ async function getJSON(url) {
     }
 
     return response.json();
+}
+
+async function postJSON(url, body) {
+    let response;
+    try {
+        response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body),
+            cache: "no-store"
+        });
+    } catch (error) {
+        if (error instanceof TypeError) {
+            throw new Error(
+                "Cannot reach CloudIQ. Check that the app is running and try again."
+            );
+        }
+        throw error;
+    }
+
+    const result = await response.json();
+    if (!response.ok) {
+        throw new Error(result.error || "Request failed: " + response.status);
+    }
+
+    return result;
 }
 
 function showError(error) {
@@ -327,46 +356,125 @@ function filterQuery() {
     });
 }
 
+function updateGenerationTotal() {
+    if (!generationOptions) return;
+
+    const inputs = document.querySelectorAll(".resource-count-input");
+    const total = [...inputs].reduce(
+        (sum, input) => sum + (input.value === "" ? 0 : Number(input.value)),
+        0
+    );
+    const valid = [...inputs].every(input => input.validity.valid);
+    const limit = generationOptions.max_total_resources;
+
+    put(
+        "generation-total",
+        number(total) + " / " + number(limit) + " resources selected"
+    );
+
+    $("generate-data-submit").disabled =
+        busy || !valid || total < 1 || total > limit;
+}
+
+
+function renderGenerationControls(options) {
+    generationOptions = options;
+    const controls = $("generation-controls");
+    controls.replaceChildren();
+
+    options.services.forEach((service, index) => {
+        const row = document.createElement("div");
+        row.className = "generation-control";
+
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.id = "resource-count-" + index;
+        input.className = "resource-count-input";
+        input.type = "number";
+        input.min = "0";
+        input.max = String(options.max_total_resources);
+        input.step = "1";
+        input.required = true;
+        input.value = String(service.default_count);
+        input.dataset.service = service.name;
+        input.setAttribute(
+            "aria-label",
+            service.name + " resource count"
+        );
+        label.htmlFor = input.id;
+        label.textContent = service.name;
+        input.addEventListener("input", updateGenerationTotal);
+
+        row.append(label, input);
+        controls.append(row);
+    });
+
+    $("generate-data-open").disabled = busy;
+    updateGenerationTotal();
+}
+
+
+function setRequestBusy(value) {
+    busy = value;
+
+    [
+        "refresh-button",
+        "apply-filters",
+        "reset-filters",
+        "generate-data-open",
+        "cancel-generation"
+    ].forEach(id => {
+        $(id).disabled = value || (
+            id === "generate-data-open" && !generationOptions
+        );
+    });
+
+    document.querySelectorAll(".resource-count-input").forEach(input => {
+        input.disabled = value;
+    });
+
+    updateGenerationTotal();
+}
+
+
+async function loadDashboardData() {
+    const health = await getJSON("/api/health");
+
+    if (!generationOptions) {
+        renderGenerationControls(
+            await getJSON("/api/generation-options")
+        );
+    }
+
+    data = await getJSON("/api/dashboard");
+    fillFilters();
+
+    const query = filterQuery();
+    filtered = [...query.values()].every(v => v === "All")
+        ? data
+        : await getJSON("/api/dashboard?" + query);
+
+    setStatus(
+        health.status === "healthy" ? "System Online" : "Check System",
+        health.status === "healthy"
+    );
+    renderPage();
+}
+
 
 async function refreshData() {
 
     if (busy) return;
 
-    busy = true;
+    setRequestBusy(true);
 
     clearError();
 
+    put("loading-message", "Loading CloudIQ analytics...");
     $("loading-message").hidden = false;
 
-    $("refresh-button").disabled = true;
-    $("apply-filters").disabled = true;
-    $("reset-filters").disabled = true;
-
     try {
-
-        const health = await getJSON("/api/health");
-
-        data = await getJSON("/api/dashboard");
-
-        fillFilters();
-
-        const query = filterQuery();
-
-        filtered = [...query.values()].every(
-            v => v === "All"
-        )
-            ? data
-            : await getJSON("/api/dashboard?" + query);
-
-        setStatus(
-            health.status === "healthy"
-                ? "System Online"
-                : "Check System",
-
-            health.status === "healthy"
-        );
-
-        renderPage();
+        await loadDashboardData();
 
     } catch (error) {
 
@@ -376,14 +484,79 @@ async function refreshData() {
 
     } finally {
 
-        busy = false;
+        setRequestBusy(false);
 
         $("loading-message").hidden = true;
 
-        $("refresh-button").disabled = false;
-        $("apply-filters").disabled = false;
-        $("reset-filters").disabled = false;
+    }
+}
 
+
+async function generateFreshData() {
+    if (busy || !generationOptions) return;
+
+    const inputs = [...document.querySelectorAll(".resource-count-input")];
+    if (inputs.some(input => !input.validity.valid)) {
+        showError(new Error("Enter a whole number for each service."));
+        return;
+    }
+
+    const resourceCounts = Object.fromEntries(
+        inputs.map(input => [
+            input.dataset.service,
+            Number(input.value)
+        ])
+    );
+    const total = Object.values(resourceCounts).reduce(
+        (sum, count) => sum + count,
+        0
+    );
+
+    if (total < 1 || total > generationOptions.max_total_resources) {
+        showError(new Error(
+            "Select between 1 and "
+            + generationOptions.max_total_resources
+            + " total resources."
+        ));
+        return;
+    }
+
+    setRequestBusy(true);
+    clearError();
+    $("generation-error").hidden = true;
+    $("generation-error").textContent = "";
+    put("loading-message", "Generating synthetic data and analytics...");
+    $("loading-message").hidden = false;
+
+    try {
+        const result = await postJSON("/api/generate", {
+            resource_counts: resourceCounts
+        });
+
+        $("generate-data-dialog").close();
+        [
+            "service-filter",
+            "account-filter",
+            "region-filter"
+        ].forEach(id => {
+            $(id).value = "All";
+        });
+
+        await loadDashboardData();
+        setStatus("Fresh Data Ready (seed " + result.seed + ")", true);
+
+    } catch (error) {
+        setStatus("Generation Error", false);
+        if ($("generate-data-dialog").open) {
+            put("generation-error", "CloudIQ: " + error.message);
+            $("generation-error").hidden = false;
+        } else {
+            showError(error);
+        }
+
+    } finally {
+        setRequestBusy(false);
+        $("loading-message").hidden = true;
     }
 }
 
@@ -392,13 +565,9 @@ async function applyFilters() {
 
     if (busy || !data) return;
 
-    busy = true;
+    setRequestBusy(true);
 
     clearError();
-
-    $("apply-filters").disabled = true;
-    $("reset-filters").disabled = true;
-    $("refresh-button").disabled = true;
 
     try {
 
@@ -414,11 +583,7 @@ async function applyFilters() {
 
     } finally {
 
-        busy = false;
-
-        $("apply-filters").disabled = false;
-        $("reset-filters").disabled = false;
-        $("refresh-button").disabled = false;
+        setRequestBusy(false);
 
     }
 }
@@ -1464,6 +1629,26 @@ function initialize() {
     $("refresh-button").addEventListener(
         "click",
         refreshData
+    );
+
+    $("generate-data-open").addEventListener(
+        "click",
+        () => {
+            clearError();
+            $("generation-error").hidden = true;
+            $("generation-error").textContent = "";
+            $("generate-data-dialog").showModal();
+        }
+    );
+
+    $("cancel-generation").addEventListener(
+        "click",
+        () => $("generate-data-dialog").close()
+    );
+
+    $("generate-data-submit").addEventListener(
+        "click",
+        generateFreshData
     );
 
     $("apply-filters").addEventListener(

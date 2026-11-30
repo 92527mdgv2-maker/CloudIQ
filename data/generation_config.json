@@ -1,0 +1,13 @@
+{
+  "resource_counts": {
+    "Amazon EC2": 10,
+    "Amazon RDS": 15,
+    "Amazon S3": 15,
+    "AWS Lambda": 10,
+    "Amazon EBS": 12,
+    "Amazon CloudWatch": 6,
+    "NAT Gateway": 6,
+    "Amazon DynamoDB": 6
+  },
+  "seed": 172611737
+}

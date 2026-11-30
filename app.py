@@ -1,5 +1,9 @@
 from pathlib import Path
 import json
+from math import ceil
+import secrets
+from threading import Lock
+import time
 
 import pandas as pd
 
@@ -13,8 +17,20 @@ from flask import (
 
 from plotly.offline import get_plotlyjs
 
+from scripts.generate_data import (
+    DEFAULT_RESOURCE_COUNTS,
+    DEFAULT_RANDOM_SEED,
+    MAX_TOTAL_RESOURCES,
+    SERVICE_BASE_COSTS,
+    normalize_resource_counts,
+)
+from scripts.run_pipeline import run_pipeline
+
 
 app = Flask(__name__)
+generation_lock = Lock()
+GENERATION_COOLDOWN_SECONDS = 60
+last_generation_started: float | None = None
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data"
@@ -106,6 +122,95 @@ def health():
     }
 
     return jsonify(response), 200 if not missing else 503
+
+
+@app.route("/api/generation-options")
+def generation_options():
+    config_path = DATA_DIR / "generation_config.json"
+    generation_config = (
+        load_json("generation_config.json")
+        if config_path.is_file()
+        else {}
+    )
+    current_counts = (
+        normalize_resource_counts(generation_config["resource_counts"])
+        if "resource_counts" in generation_config
+        else DEFAULT_RESOURCE_COUNTS.copy()
+    )
+
+    return jsonify({
+        "services": [
+            {
+                "name": service,
+                "default_count": current_counts[service],
+            }
+            for service in SERVICE_BASE_COSTS
+        ],
+        "max_total_resources": MAX_TOTAL_RESOURCES,
+        "random_seed": generation_config.get("seed", DEFAULT_RANDOM_SEED),
+    })
+
+
+@app.route("/api/generate", methods=["POST"])
+def generate_data_api():
+    global last_generation_started
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or "resource_counts" not in payload:
+        return jsonify({
+            "error": "Provide resource_counts as a JSON object."
+        }), 400
+
+    try:
+        resource_counts = normalize_resource_counts(
+            payload["resource_counts"]
+        )
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    if not generation_lock.acquire(blocking=False):
+        return jsonify({
+            "error": "Data generation is already in progress."
+        }), 409
+
+    try:
+        now = time.monotonic()
+        remaining = (
+            GENERATION_COOLDOWN_SECONDS
+            - (now - last_generation_started)
+            if last_generation_started is not None
+            else 0
+        )
+        retry_after = ceil(remaining) if remaining > 0 else 0
+        if retry_after > 0:
+            return jsonify({
+                "error": (
+                    "Please wait "
+                    f"{retry_after} seconds before generating again."
+                )
+            }), 429, {"Retry-After": str(retry_after)}
+
+        last_generation_started = now
+        seed = secrets.randbits(32)
+        pipeline_status = run_pipeline(resource_counts, seed=seed)
+    finally:
+        generation_lock.release()
+
+    if pipeline_status != 0:
+        return jsonify({
+            "error": "Data generation failed. Existing data was preserved."
+        }), 503
+
+    return jsonify({
+        "status": "generated",
+        "seed": seed,
+        "resource_count": sum(resource_counts.values()),
+        "services": [
+            service
+            for service, count in resource_counts.items()
+            if count > 0
+        ],
+    })
 
 
 # MAIN DASHBOARD API
@@ -319,17 +424,10 @@ def missing_data(error):
 
 # START APPLICATION
 
-# CloudIQ PWA service worker (root scope)
-@app.route("/service-worker.js")
-def cloudiq_service_worker():
-    response = app.send_static_file("pwa/service-worker.js")
-    response.mimetype = "application/javascript"
-    response.headers["Cache-Control"] = "no-cache"
-    response.headers["Service-Worker-Allowed"] = "/"
-    return response
-
-
-if __name__ == "__main__":
+def run_local_app():
+    pipeline_status = run_pipeline()
+    if pipeline_status:
+        raise SystemExit(pipeline_status)
 
     print("=" * 50)
     print("CloudIQ - Intelligent Cloud Cost Optimization")
@@ -342,3 +440,17 @@ if __name__ == "__main__":
         port=5050,
         debug=False
     )
+
+
+# CloudIQ PWA service worker (root scope)
+@app.route("/service-worker.js")
+def cloudiq_service_worker():
+    response = app.send_static_file("pwa/service-worker.js")
+    response.mimetype = "application/javascript"
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
+
+
+if __name__ == "__main__":
+    run_local_app()

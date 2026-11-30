@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import os
 
 import numpy as np
 import pandas as pd
@@ -14,7 +15,9 @@ from sklearn.metrics import (
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = Path(
+    os.environ.get("CLOUDIQ_DATA_DIR", PROJECT_ROOT / "data")
+)
 
 
 def make_features(dates, start):

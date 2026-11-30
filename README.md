@@ -46,6 +46,14 @@ Fall 2026
 
 ## Key Features
 
+### Synthetic Data Generation
+
+Regenerate synthetic billing and utilization data from the dashboard using
+a new random seed each run
+Select AWS service types and resource counts
+Generate up to 250 resources per dataset
+
+
 ### Executive Overview
 
 Annual and monthly cloud spending metrics
@@ -110,8 +118,9 @@ Evaluation findings and limitations
 
 ## Dataset
 
-CloudIQ uses reproducible synthetic AWS billing and
-resource utilization data generated using Python.
+CloudIQ uses synthetic AWS billing and resource utilization data generated
+using Python. Command-line pipeline runs default to seed 42; dashboard
+generation selects a new random seed for each run.
 
 | Dataset Attribute | Value |
 |---|---:|
@@ -119,11 +128,12 @@ resource utilization data generated using Python.
 | Billing records | 36,500 |
 | Utilization records | 36,500 |
 | Known synthetic anomalies | 282 |
-| Cloud resources | 100 |
+| Default cloud resources | 100 |
+| Maximum selectable cloud resources | 250 |
 | AWS services | 8 |
 | AWS accounts | 4 |
 | AWS regions | 5 |
-| Random seed | 42 |
+| Default pipeline seed | 42 |
 
 Historical period:
 November 1, 2025 through October 31, 2026.
@@ -230,6 +240,7 @@ CloudIQ/
 │   ├── anomaly_detection.py
 │   └── optimization.py
 ├── scripts/
+│   ├── run_pipeline.py
 │   ├── generate_data.py
 │   └── preprocess.py
 ├── templates/
@@ -278,25 +289,24 @@ Activate on Windows PowerShell:
 python -m pip install -r requirements.txt
 ```
 
-### 4. Generate and process the datasets
-
-```bash
-python scripts/generate_data.py
-python scripts/preprocess.py
-```
-
-### 5. Execute the analytical engines
-
-```bash
-python models/forecasting.py
-python models/anomaly_detection.py
-python models/optimization.py
-```
-
-### 6. Launch CloudIQ
+### 4. Launch CloudIQ
 
 ```bash
 python app.py
+```
+
+On startup, CloudIQ generates and processes the datasets, runs
+forecasting, anomaly detection, and optimization, then starts Flask.
+Generated files replace the existing files in `data/` only after all
+pipeline steps succeed.
+
+The dashboard's **Generate Fresh Data** button lets you set the resource
+count for each AWS service. Set a service count to zero to omit it.
+
+To regenerate the data without launching the web server, run:
+
+```bash
+python scripts/run_pipeline.py
 ```
 
 Open your browser and navigate to:
@@ -309,6 +319,8 @@ http://127.0.0.1:5050
 |---|---|
 | / | Main dashboard |
 | /api/health | System health check |
+| /api/generation-options | Available services and resource limit |
+| /api/generate | Regenerate data for selected service counts |
 | /api/dashboard | Complete dashboard analytics |
 | /api/forecast | Cost forecasting results |
 | /api/anomalies | Billing anomaly results |
@@ -345,6 +357,9 @@ Savings estimates are hypothetical.
 Recommendations require human validation.
 The application does not modify AWS resources.
 No live AWS account connection is required.
+The public sample data-generation endpoint has no login and uses a
+250-resource cap with an in-process 60-second cooldown. It is not intended
+as a production control plane.
 Forecasting and optimization results cover the
   complete simulated cloud environment.
 

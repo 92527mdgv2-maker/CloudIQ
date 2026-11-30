@@ -1,10 +1,13 @@
 from pathlib import Path
+import os
 
 import pandas as pd
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = Path(
+    os.environ.get("CLOUDIQ_DATA_DIR", PROJECT_ROOT / "data")
+)
 
 KEYS = ["date", "resource_id"]
 

@@ -1,12 +1,84 @@
 from pathlib import Path
+from collections.abc import Mapping
+import json
+import os
 
 import numpy as np
 import pandas as pd
 
 
-def generate_datasets(output_dir):
-    # Reproducible synthetic AWS data
-    rng = np.random.default_rng(42)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = Path(
+    os.environ.get("CLOUDIQ_DATA_DIR", PROJECT_ROOT / "data")
+)
+
+SERVICE_BASE_COSTS = {
+    "Amazon EC2": 18.0,
+    "Amazon RDS": 24.0,
+    "Amazon S3": 8.0,
+    "AWS Lambda": 5.0,
+    "Amazon EBS": 6.0,
+    "Amazon CloudWatch": 4.0,
+    "NAT Gateway": 9.0,
+    "Amazon DynamoDB": 7.0,
+}
+
+DEFAULT_RESOURCE_COUNTS = {
+    "Amazon EC2": 30,
+    "Amazon RDS": 15,
+    "Amazon S3": 15,
+    "AWS Lambda": 10,
+    "Amazon EBS": 12,
+    "Amazon CloudWatch": 6,
+    "NAT Gateway": 6,
+    "Amazon DynamoDB": 6,
+}
+
+MAX_TOTAL_RESOURCES = 250
+DEFAULT_RANDOM_SEED = 42
+
+
+def normalize_resource_counts(
+    resource_counts: Mapping[str, object] | None = None,
+) -> dict[str, int]:
+    if resource_counts is None:
+        return DEFAULT_RESOURCE_COUNTS.copy()
+
+    if not isinstance(resource_counts, Mapping):
+        raise ValueError("Resource counts must be a JSON object.")
+
+    if set(resource_counts) != set(DEFAULT_RESOURCE_COUNTS):
+        raise ValueError(
+            "Provide a resource count for each supported AWS service."
+        )
+
+    normalized = {}
+    for service in DEFAULT_RESOURCE_COUNTS:
+        count = resource_counts[service]
+        if type(count) is not int or count < 0:
+            raise ValueError(
+                f"{service} resource count must be a non-negative integer."
+            )
+        normalized[service] = count
+
+    total = sum(normalized.values())
+    if total < 1:
+        raise ValueError("Select at least one cloud resource to generate.")
+    if total > MAX_TOTAL_RESOURCES:
+        raise ValueError(
+            f"Total resource count cannot exceed {MAX_TOTAL_RESOURCES}."
+        )
+
+    return normalized
+
+
+def generate_datasets(
+    output_dir: Path,
+    resource_counts: Mapping[str, object] | None = None,
+    seed: int = DEFAULT_RANDOM_SEED,
+):
+    resource_counts = normalize_resource_counts(resource_counts)
+    rng = np.random.default_rng(seed)
 
     dates = pd.date_range(
         "2025-11-01",
@@ -15,14 +87,9 @@ def generate_datasets(output_dir):
     )
 
     services = {
-        "Amazon EC2": (30, 18.0),
-        "Amazon RDS": (15, 24.0),
-        "Amazon S3": (15, 8.0),
-        "AWS Lambda": (10, 5.0),
-        "Amazon EBS": (12, 6.0),
-        "Amazon CloudWatch": (6, 4.0),
-        "NAT Gateway": (6, 9.0),
-        "Amazon DynamoDB": (6, 7.0),
+        service: (resource_counts[service], base_cost)
+        for service, base_cost in SERVICE_BASE_COSTS.items()
+        if resource_counts[service] > 0
     }
 
     regions = [
@@ -184,11 +251,26 @@ def generate_datasets(output_dir):
 
         print(f"{filename}: {len(frame):,} rows")
 
+    with open(output_dir / "generation_config.json", "w") as file:
+        json.dump(
+            {"resource_counts": resource_counts, "seed": seed},
+            file,
+            indent=2,
+        )
+
     print("Dataset generation complete!")
 
 
 if __name__ == "__main__":
 
-    project_root = Path(__file__).resolve().parents[1]
-
-    generate_datasets(project_root / "data")
+    raw_resource_counts = os.environ.get("CLOUDIQ_RESOURCE_COUNTS")
+    resource_counts = (
+        json.loads(raw_resource_counts)
+        if raw_resource_counts is not None
+        else None
+    )
+    seed = int(os.environ.get(
+        "CLOUDIQ_RANDOM_SEED",
+        str(DEFAULT_RANDOM_SEED),
+    ))
+    generate_datasets(DATA_DIR, resource_counts, seed)
