@@ -1,0 +1,26 @@
+{
+    "analysis_days": 30,
+    "analysis_start": "2026-10-02",
+    "analysis_end": "2026-10-31",
+    "resources_analyzed": 100,
+    "total_recommendations": 1,
+    "monthly_baseline_cost_usd": 45285.3,
+    "estimated_monthly_savings_usd": 250.8,
+    "estimated_annual_savings_usd": 3009.6,
+    "optimized_monthly_cost_usd": 45034.5,
+    "savings_percent": 0.55,
+    "high_priority": 1,
+    "medium_priority": 0,
+    "low_priority": 0,
+    "savings_by_service": {
+        "Amazon EBS": 250.8
+    },
+    "assumptions": {
+        "ec2_savings_rate": 0.3,
+        "rds_savings_rate": 0.25,
+        "ebs_savings_rate": 1.0,
+        "minimum_underutilized_ratio": 0.8,
+        "data_type": "Synthetic",
+        "savings_type": "Estimated scenario"
+    }
+}

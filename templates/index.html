@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CloudIQ | Cloud Financial Intelligence</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <script src="/assets/plotly.js" defer></script>
+    <script src="/static/js/dashboard.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">IQ</div>
+
+            <div>
+                <h1>CloudIQ</h1>
+                <span>Cloud Intelligence</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="navigation">
+
+            <button class="nav-link active" data-page="overview">
+                <span class="nav-icon">01</span>
+                Executive Overview
+            </button>
+
+            <button class="nav-link" data-page="analytics">
+                <span class="nav-icon">02</span>
+                Cost Analytics
+            </button>
+
+            <button class="nav-link" data-page="forecasting">
+                <span class="nav-icon">03</span>
+                AI Forecasting
+            </button>
+
+            <button class="nav-link" data-page="anomalies">
+                <span class="nav-icon">04</span>
+                Anomaly Detection
+            </button>
+
+            <button class="nav-link" data-page="optimization">
+                <span class="nav-icon">05</span>
+                Cost Optimization
+            </button>
+
+            <button class="nav-link" data-page="simulator">
+                <span class="nav-icon">06</span>
+                Savings Simulator
+            </button>
+
+            <button class="nav-link" data-page="performance">
+                <span class="nav-icon">07</span>
+                ML Performance
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span id="system-status">Connecting...</span>
+            </div>
+
+            <p>CloudIQ v1.0</p>
+            <p>Dallas Baptist University</p>
+            <p>MSITM 6341</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <span class="eyebrow">FINANCIAL INTELLIGENCE PLATFORM</span>
+                <h2 id="page-title">Executive Overview</h2>
+            </div>
+
+            <div class="header-actions">
+                <span class="demo-badge">Synthetic Dataset</span>
+
+                <button id="refresh-button" class="primary-button">
+                    Refresh Data
+                </button>
+            </div>
+
+        </header>
+
+        <div id="loading-message" role="status">
+            Loading CloudIQ analytics...
+        </div>
+
+        <div id="error-message" role="alert" hidden></div>
+
+        <!-- EXECUTIVE OVERVIEW -->
+
+        <section id="overview" class="page active">
+
+            <div class="hero">
+
+                <div>
+                    <span class="eyebrow">INTELLIGENT CLOUD MANAGEMENT</span>
+
+                    <h2>Transform cloud spending into intelligence.</h2>
+
+                    <p>
+                        Monitor costs, anticipate spending,
+                        identify anomalies and discover
+                        optimization opportunities.
+                    </p>
+                </div>
+
+                <div class="hero-tag">
+                    AWS Financial Analytics
+                </div>
+
+            </div>
+
+            <div class="kpi-grid">
+
+                <article class="kpi-card">
+                    <span>Total Annual Spending</span>
+                    <h3 id="annual-spend">--</h3>
+                    <p>Historical cloud expenditure</p>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Average Monthly Spending</span>
+                    <h3 id="monthly-spend">--</h3>
+                    <p>12-month historical average</p>
+                </article>
+
+                <article class="kpi-card">
+                    <span>30-Day Forecast</span>
+                    <h3 id="forecast-spend">--</h3>
+                    <p id="forecast-change">Projected change</p>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Potential Annual Savings</span>
+                    <h3 id="annual-savings" class="positive">--</h3>
+                    <p>Estimated optimization opportunity</p>
+                </article>
+
+            </div>
+
+            <div class="chart-grid">
+
+                <article class="panel wide">
+                    <div class="panel-heading">
+                        <h3>Cloud Spending and Forecast</h3>
+                        <p>Historical costs and future predictions</p>
+                    </div>
+
+                    <div id="overview-forecast-chart" class="chart"></div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <h3>Spending by Service</h3>
+                        <p>AWS service distribution</p>
+                    </div>
+
+                    <div id="overview-service-chart" class="chart"></div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <h3>Infrastructure Overview</h3>
+                    </div>
+
+                    <div class="stat-list">
+
+                        <div>
+                            <span>Cloud Resources</span>
+                            <strong id="resource-count">--</strong>
+                        </div>
+
+                        <div>
+                            <span>AWS Services</span>
+                            <strong id="service-count">--</strong>
+                        </div>
+
+                        <div>
+                            <span>AWS Accounts</span>
+                            <strong id="account-count">--</strong>
+                        </div>
+
+                        <div>
+                            <span>AWS Regions</span>
+                            <strong id="region-count">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Billing Records</span>
+                            <strong id="record-count">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Flagged Charges</span>
+                            <strong id="anomaly-count">--</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- COST ANALYTICS -->
+
+        <section id="analytics" class="page">
+
+            <div class="section-heading">
+                <h2>Cloud Cost Analytics</h2>
+
+                <p>
+                    Explore historical spending across
+                    services, accounts and AWS regions.
+                </p>
+            </div>
+
+            <div class="filter-bar">
+
+                <label>
+                    AWS Service
+                    <select id="service-filter">
+                        <option value="All">All Services</option>
+                    </select>
+                </label>
+
+                <label>
+                    Account
+                    <select id="account-filter">
+                        <option value="All">All Accounts</option>
+                    </select>
+                </label>
+
+                <label>
+                    Region
+                    <select id="region-filter">
+                        <option value="All">All Regions</option>
+                    </select>
+                </label>
+
+                <button id="apply-filters" class="primary-button">
+                    Apply Filters
+                </button>
+
+                <button id="reset-filters" class="secondary-button">
+                    Reset
+                </button>
+
+            </div>
+
+            <div class="kpi-grid">
+
+                <article class="kpi-card">
+                    <span>Filtered Total Spending</span>
+                    <h3 id="filtered-total">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Last 30 Days</span>
+                    <h3 id="filtered-monthly">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Resources</span>
+                    <h3 id="filtered-resources">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Billing Records</span>
+                    <h3 id="filtered-records">--</h3>
+                </article>
+
+            </div>
+
+            <div class="chart-grid">
+
+                <article class="panel wide">
+                    <h3>Monthly Spending Trends</h3>
+                    <div id="monthly-chart" class="chart"></div>
+                </article>
+
+                <article class="panel">
+                    <h3>Spending by Account</h3>
+                    <div id="account-chart" class="chart"></div>
+                </article>
+
+                <article class="panel">
+                    <h3>Spending by Region</h3>
+                    <div id="region-chart" class="chart"></div>
+                </article>
+
+                <article class="panel">
+                    <h3>Spending by AWS Service</h3>
+                    <div id="service-chart" class="chart"></div>
+                </article>
+
+                <article class="panel">
+                    <h3>Resource Utilization</h3>
+                    <div id="utilization-chart" class="chart"></div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- AI FORECASTING -->
+
+        <section id="forecasting" class="page">
+
+            <div class="section-heading">
+                <h2>AI Cost Forecasting</h2>
+
+                <p>
+                    Predict future cloud expenditure using
+                    seasonal linear regression.
+                </p>
+
+                <span class="scope-label">All cloud resources</span>
+            </div>
+
+            <div class="kpi-grid">
+
+                <article class="kpi-card">
+                    <span>Predicted 30-Day Spend</span>
+                    <h3 id="prediction-total">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Previous 30-Day Spend</span>
+                    <h3 id="previous-spend">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Expected Change</span>
+                    <h3 id="prediction-change">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Model R-Squared</span>
+                    <h3 id="forecast-r2">--</h3>
+                </article>
+
+            </div>
+
+            <div class="chart-grid">
+
+                <article class="panel wide">
+                    <h3>30-Day Spending Forecast</h3>
+                    <div id="future-chart" class="chart"></div>
+                </article>
+
+                <article class="panel wide">
+                    <h3>Actual vs. Predicted Spending</h3>
+                    <div id="evaluation-chart" class="chart"></div>
+                </article>
+
+            </div>
+
+            <article class="panel">
+                <h3>Forecasting Methodology</h3>
+
+                <p>
+                    The model learns historical spending trends,
+                    weekday patterns and recurring seasonal behavior.
+                    The final 30 historical days are held out for
+                    evaluation before the model is retrained using
+                    all available historical observations.
+                </p>
+            </article>
+
+        </section>
+
+        <!-- ANOMALY DETECTION -->
+
+        <section id="anomalies" class="page">
+
+            <div class="section-heading">
+                <h2>Intelligent Anomaly Detection</h2>
+
+                <p>
+                    Investigate unusual cloud charges identified
+                    using Isolation Forest.
+                </p>
+
+                <span class="scope-label">All cloud resources</span>
+            </div>
+
+            <div class="kpi-grid">
+
+                <article class="kpi-card">
+                    <span>Flagged Charges</span>
+                    <h3 id="detected-count">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Estimated Excess Charges</span>
+                    <h3 id="excess-cost">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Test Precision</span>
+                    <h3 id="anomaly-precision">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Test Recall</span>
+                    <h3 id="anomaly-recall">--</h3>
+                </article>
+
+            </div>
+
+            <article class="panel">
+                <h3>Detected Billing Anomalies</h3>
+                <div id="anomaly-chart" class="chart"></div>
+            </article>
+
+            <article class="panel">
+
+                <div class="panel-heading">
+                    <h3>Billing Investigation Center</h3>
+
+                    <input
+                        id="anomaly-search"
+                        type="search"
+                        placeholder="Search resource, service or account"
+                        aria-label="Search billing anomalies"
+                    >
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Resource</th>
+                                <th>Service</th>
+                                <th>Account</th>
+                                <th>Actual Cost</th>
+                                <th>Expected Cost</th>
+                                <th>Excess Cost</th>
+                                <th>Increase</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="anomaly-table"></tbody>
+                    </table>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- COST OPTIMIZATION -->
+
+        <section id="optimization" class="page">
+
+            <div class="section-heading">
+                <h2>Intelligent Cost Optimization</h2>
+
+                <p>
+                    Discover opportunities to reduce
+                    unnecessary cloud expenditure.
+                </p>
+
+                <span class="scope-label">All cloud resources</span>
+            </div>
+
+            <div class="kpi-grid">
+
+                <article class="kpi-card">
+                    <span>Monthly Savings</span>
+                    <h3 id="optimization-monthly" class="positive">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Annual Savings</span>
+                    <h3 id="optimization-annual" class="positive">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Savings Percentage</span>
+                    <h3 id="optimization-percent">--</h3>
+                </article>
+
+                <article class="kpi-card">
+                    <span>Recommendations</span>
+                    <h3 id="recommendation-count">--</h3>
+                </article>
+
+            </div>
+
+            <article class="panel">
+                <h3>Estimated Financial Impact</h3>
+                <div id="optimization-chart" class="chart"></div>
+            </article>
+
+            <article class="panel">
+
+                <h3>Optimization Recommendations</h3>
+
+                <div id="recommendation-list"></div>
+
+            </article>
+
+            <article class="panel">
+                <h3>Optimization Assumptions</h3>
+
+                <p>
+                    Recommendations use simulated savings rates,
+                    resource utilization thresholds and recent
+                    billing patterns. All financial estimates
+                    require validation before implementation.
+                </p>
+            </article>
+
+        </section>
+
+        <!-- SAVINGS SIMULATOR -->
+
+        <section id="simulator" class="page">
+
+            <div class="section-heading">
+
+                <h2>Interactive Savings Simulator</h2>
+
+                <p>
+                    Explore hypothetical financial outcomes
+                    before implementing cloud changes.
+                </p>
+
+            </div>
+
+            <div class="chart-grid">
+
+                <article class="panel">
+
+                    <h3>Scenario Configuration</h3>
+
+                    <div class="slider-group">
+
+                        <label for="adoption-slider">
+                            Recommendation Adoption
+                            <strong id="adoption-value">100%</strong>
+                        </label>
+
+                        <input
+                            id="adoption-slider"
+                            type="range"
+                            min="0"
+                            max="100"
+                            value="100"
+                            step="5"
+                        >
+
+                    </div>
+
+                    <div class="slider-group">
+
+                        <label for="growth-slider">
+                            Projected Spending Growth
+                            <strong id="growth-value">0%</strong>
+                        </label>
+
+                        <input
+                            id="growth-slider"
+                            type="range"
+                            min="0"
+                            max="30"
+                            value="0"
+                            step="1"
+                        >
+
+                    </div>
+
+                    <div class="slider-group">
+
+                        <label for="additional-slider">
+                            Additional Hypothetical Reduction
+                            <strong id="additional-value">0%</strong>
+                        </label>
+
+                        <input
+                            id="additional-slider"
+                            type="range"
+                            min="0"
+                            max="25"
+                            value="0"
+                            step="1"
+                        >
+
+                    </div>
+
+                    <button id="reset-simulator" class="secondary-button">
+                        Reset Scenario
+                    </button>
+
+                    <p class="disclaimer">
+                        Scenario assumptions are illustrative
+                        and do not represent guaranteed savings.
+                    </p>
+
+                </article>
+
+                <article class="panel">
+
+                    <h3>Projected Financial Outcome</h3>
+
+                    <div class="stat-list">
+
+                        <div>
+                            <span>Projected Monthly Cost</span>
+                            <strong id="sim-current">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Optimized Monthly Cost</span>
+                            <strong id="sim-optimized">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Monthly Savings</span>
+                            <strong id="sim-monthly" class="positive">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Annual Savings</span>
+                            <strong id="sim-annual" class="positive">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Savings Percentage</span>
+                            <strong id="sim-percent">--</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="panel wide">
+                    <h3>12-Month Financial Projection</h3>
+                    <div id="simulator-chart" class="chart"></div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- MACHINE LEARNING PERFORMANCE -->
+
+        <section id="performance" class="page">
+
+            <div class="section-heading">
+
+                <h2>Machine Learning Performance</h2>
+
+                <p>
+                    Evaluate the accuracy and effectiveness
+                    of CloudIQ's analytical models.
+                </p>
+
+            </div>
+
+            <div class="chart-grid">
+
+                <article class="panel">
+
+                    <h3>Seasonal Linear Regression</h3>
+
+                    <div class="stat-list">
+
+                        <div>
+                            <span>Training Days</span>
+                            <strong id="training-days">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Testing Days</span>
+                            <strong id="testing-days">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Mean Absolute Error</span>
+                            <strong id="model-mae">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Root Mean Squared Error</span>
+                            <strong id="model-rmse">--</strong>
+                        </div>
+
+                        <div>
+                            <span>R-Squared</span>
+                            <strong id="model-r2">--</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="panel">
+
+                    <h3>Isolation Forest</h3>
+
+                    <div class="stat-list">
+
+                        <div>
+                            <span>Training Records</span>
+                            <strong id="training-records">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Testing Records</span>
+                            <strong id="testing-records">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Precision</span>
+                            <strong id="model-precision">--</strong>
+                        </div>
+
+                        <div>
+                            <span>Recall</span>
+                            <strong id="model-recall">--</strong>
+                        </div>
+
+                        <div>
+                            <span>F1 Score</span>
+                            <strong id="model-f1">--</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="panel">
+                    <h3>Forecasting Model vs. Baseline</h3>
+                    <div id="forecast-performance-chart" class="chart"></div>
+                </article>
+
+                <article class="panel">
+                    <h3>Anomaly Detection vs. Baseline</h3>
+                    <div id="anomaly-performance-chart" class="chart"></div>
+                </article>
+
+                <article class="panel wide">
+                    <h3>Anomaly Detection Confusion Matrix</h3>
+                    <div id="confusion-matrix-chart" class="chart"></div>
+                </article>
+
+            </div>
+
+            <article class="panel">
+
+                <h3>Evaluation Findings and Limitations</h3>
+
+                <div id="model-insights"></div>
+
+                <p>
+                    All models were evaluated using synthetic data.
+                    These results do not establish performance
+                    in production AWS environments.
+                </p>
+
+            </article>
+
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer class="main-footer">
+
+            <p>
+                CloudIQ | Intelligent Cloud Cost Optimization
+            </p>
+
+            <p>
+                Jeroham Ortega &amp; Ventaka Vivek
+            </p>
+
+            <p>
+                Dallas Baptist University |
+                MSITM 6341 | Fall 2026
+            </p>
+
+            <p>
+                Educational simulation.
+                Not affiliated with Amazon Web Services.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

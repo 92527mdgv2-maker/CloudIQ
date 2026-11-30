@@ -1,0 +1,19 @@
+{
+    "model": "Seasonal Linear Regression",
+    "training_days": 335,
+    "testing_days": 30,
+    "forecast_days": 30,
+    "model_metrics": {
+        "mae": 26.926204378354132,
+        "rmse": 30.615378902964068,
+        "r2": 0.8888411666645744
+    },
+    "baseline_metrics": {
+        "mae": 71.15666666666678,
+        "rmse": 87.3613849096576,
+        "r2": 0.09488508229095372
+    },
+    "forecast_total_usd": 46168.68,
+    "previous_30_day_spend": 45632.85,
+    "forecast_change_percent": 1.17
+}
