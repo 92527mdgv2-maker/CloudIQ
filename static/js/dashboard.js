@@ -1,6 +1,8 @@
 "use strict";
 
-// CloudIQ: connect the Flask API to the dashboard.
+// CLOUDIQ v1.1
+// Intelligent Cloud Cost Optimization
+// Desktop and Mobile Dashboard
 
 const $ = id => document.getElementById(id);
 
@@ -13,8 +15,7 @@ const number = n => Number(n).toLocaleString("en-US");
 
 const percent = n => Number(n).toFixed(2) + "%";
 
-const signedPercent = n =>
-    (n > 0 ? "+" : "") + percent(n);
+const signedPercent = n => (n > 0 ? "+" : "") + percent(n);
 
 const put = (id, value) => {
     $(id).textContent = value;
@@ -27,8 +28,14 @@ const AMBER = "#ffb347";
 const RED = "#ff6b7a";
 
 const COLORS = [
-    BLUE, PURPLE, GREEN, AMBER,
-    "#38bdf8", RED, "#c084fc", "#94a3b8"
+    BLUE,
+    PURPLE,
+    GREEN,
+    AMBER,
+    "#38bdf8",
+    RED,
+    "#c084fc",
+    "#94a3b8"
 ];
 
 let data = null;
@@ -47,10 +54,11 @@ const titles = {
 };
 
 
+// ==========================================
 // API CONNECTION
+// ==========================================
 
 async function getJSON(url) {
-
     const response = await fetch(url, {
         cache: "no-store"
     });
@@ -65,9 +73,7 @@ async function getJSON(url) {
     return response.json();
 }
 
-
 function showError(error) {
-
     console.error(error);
 
     put("error-message", "CloudIQ: " + error.message);
@@ -75,15 +81,11 @@ function showError(error) {
     $("error-message").hidden = false;
 }
 
-
 function clearError() {
-
     $("error-message").hidden = true;
 }
 
-
 function setStatus(text, online) {
-
     put("system-status", text);
 
     const dot = document.querySelector(".status-dot");
@@ -92,12 +94,13 @@ function setStatus(text, online) {
 }
 
 
+// ==========================================
 // CHART CONFIGURATION
+// ==========================================
 
 function chart(id, traces, extra = {}) {
 
     const layout = {
-
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)",
 
@@ -135,7 +138,6 @@ function chart(id, traces, extra = {}) {
         },
 
         ...extra
-
     };
 
     const config = {
@@ -150,7 +152,6 @@ function chart(id, traces, extra = {}) {
             (t.x || t.values || t.z || []).length === 0
         )
     ) {
-
         layout.annotations = [{
             text: "No matching data",
             showarrow: false,
@@ -159,17 +160,18 @@ function chart(id, traces, extra = {}) {
             x: 0.5,
             y: 0.5
         }];
-
     }
 
     return Plotly.react(
-        id, traces, layout, config
+        id,
+        traces,
+        layout,
+        config
     ).catch(showError);
 }
 
 
 function line(name, x, y, color, dashed = false) {
-
     return {
         type: "scatter",
         mode: "lines",
@@ -190,14 +192,15 @@ function line(name, x, y, color, dashed = false) {
 
 
 function bars(name, x, y, color = BLUE) {
-
     return {
         type: "bar",
         name,
         x,
         y,
 
-        marker: { color },
+        marker: {
+            color
+        },
 
         hovertemplate:
             "%{x}<br>$%{y:,.2f}<extra>%{fullData.name}</extra>"
@@ -219,6 +222,7 @@ function spendingBar(id, rows, key) {
         )
     ], {
         showlegend: false,
+
         margin: {
             l: 60,
             r: 15,
@@ -232,7 +236,6 @@ function spendingBar(id, rows, key) {
 function donut(id, rows, key) {
 
     return chart(id, [{
-
         type: "pie",
 
         labels: rows.map(r => r[key]),
@@ -269,7 +272,9 @@ function donut(id, rows, key) {
 }
 
 
+// ==========================================
 // DASHBOARD FILTERS
+// ==========================================
 
 function fillFilters() {
 
@@ -316,13 +321,9 @@ function fillFilters() {
 function filterQuery() {
 
     return new URLSearchParams({
-
         service: $("service-filter").value,
-
         account: $("account-filter").value,
-
         region: $("region-filter").value
-
     });
 }
 
@@ -336,6 +337,7 @@ async function refreshData() {
     clearError();
 
     $("loading-message").hidden = false;
+
     $("refresh-button").disabled = true;
     $("apply-filters").disabled = true;
     $("reset-filters").disabled = true;
@@ -377,6 +379,7 @@ async function refreshData() {
         busy = false;
 
         $("loading-message").hidden = true;
+
         $("refresh-button").disabled = false;
         $("apply-filters").disabled = false;
         $("reset-filters").disabled = false;
@@ -437,7 +440,9 @@ function resetFilters() {
 }
 
 
-// SIDEBAR NAVIGATION
+// ==========================================
+// PAGE NAVIGATION
+// ==========================================
 
 function showPage(next) {
 
@@ -473,7 +478,9 @@ function showPage(next) {
 }
 
 
+// ==========================================
 // EXECUTIVE OVERVIEW
+// ==========================================
 
 function renderOverview() {
 
@@ -481,11 +488,20 @@ function renderOverview() {
     const f = data.forecast_metrics;
     const o = data.optimization_metrics;
 
-    put("annual-spend", money(s.total_spend_usd));
+    put(
+        "annual-spend",
+        money(s.total_spend_usd)
+    );
 
-    put("monthly-spend", money(s.monthly_spend_usd));
+    put(
+        "monthly-spend",
+        money(s.monthly_spend_usd)
+    );
 
-    put("forecast-spend", money(f.forecast_total_usd));
+    put(
+        "forecast-spend",
+        money(f.forecast_total_usd)
+    );
 
     put(
         "forecast-change",
@@ -499,9 +515,13 @@ function renderOverview() {
     );
 
     put("resource-count", number(s.total_resources));
+
     put("service-count", number(s.total_services));
+
     put("account-count", number(s.total_accounts));
+
     put("region-count", number(s.total_regions));
+
     put("record-count", number(s.total_records));
 
     put(
@@ -524,17 +544,14 @@ function renderOverview() {
 
         line(
             "30-day forecast",
-
             [
                 last.date,
                 ...data.forecast.map(r => r.date)
             ],
-
             [
                 last.cost_usd,
                 ...data.forecast.map(r => r.predicted_cost_usd)
             ],
-
             GREEN,
             true
         )
@@ -549,11 +566,14 @@ function renderOverview() {
 }
 
 
+// ==========================================
 // COST ANALYTICS
+// ==========================================
 
 function renderAnalytics() {
 
     const d = filtered || data;
+
     const s = d.summary;
 
     put(
@@ -580,9 +600,7 @@ function renderAnalytics() {
 
         bars(
             "Monthly spend",
-
             d.monthly_spending.map(r => r.year_month),
-
             d.monthly_spending.map(r => r.cost_usd)
         )
 
@@ -611,13 +629,16 @@ function renderAnalytics() {
     const metric = (name, key, color) => ({
 
         type: "bar",
+
         name,
 
         x: u.map(r => r.service),
 
         y: u.map(r => r[key]),
 
-        marker: { color },
+        marker: {
+            color
+        },
 
         hovertemplate:
             "%{x}<br>%{y:.2f}%<extra>%{fullData.name}</extra>"
@@ -644,7 +665,9 @@ function renderAnalytics() {
 }
 
 
-// MACHINE LEARNING FORECASTING
+// ==========================================
+// AI COST FORECASTING
+// ==========================================
 
 function renderForecast() {
 
@@ -676,11 +699,8 @@ function renderForecast() {
 
         line(
             "Predicted spending",
-
             future.map(r => r.date),
-
             future.map(r => r.predicted_cost_usd),
-
             GREEN
         )
 
@@ -716,7 +736,9 @@ function renderForecast() {
 }
 
 
-// BILLING ANOMALIES
+// ==========================================
+// ANOMALY DETECTION TABLE
+// ==========================================
 
 function renderAnomalyTable() {
 
@@ -776,6 +798,10 @@ function renderAnomalyTable() {
 }
 
 
+// ==========================================
+// ANOMALY DETECTION DASHBOARD
+// ==========================================
+
 function renderAnomalies() {
 
     const a = data.anomaly_metrics;
@@ -805,7 +831,9 @@ function renderAnomalies() {
     chart("anomaly-chart", [{
 
         type: "scatter",
+
         mode: "markers",
+
         name: "Flagged charge",
 
         x: rows.map(r => r.date),
@@ -831,7 +859,9 @@ function renderAnomalies() {
 }
 
 
+// ==========================================
 // HTML ELEMENT HELPER
+// ==========================================
 
 function element(tag, text, className = "") {
 
@@ -849,7 +879,9 @@ function element(tag, text, className = "") {
 }
 
 
+// ==========================================
 // COST OPTIMIZATION
+// ==========================================
 
 function renderOptimization() {
 
@@ -981,7 +1013,9 @@ function renderOptimization() {
 }
 
 
+// ==========================================
 // INTERACTIVE SAVINGS SIMULATOR
+// ==========================================
 
 function renderSimulator() {
 
@@ -996,11 +1030,20 @@ function renderSimulator() {
     const additional =
         Number($("additional-slider").value) / 100;
 
-    put("adoption-value", percent(adoption * 100));
+    put(
+        "adoption-value",
+        percent(adoption * 100)
+    );
 
-    put("growth-value", percent(growth * 100));
+    put(
+        "growth-value",
+        percent(growth * 100)
+    );
 
-    put("additional-value", percent(additional * 100));
+    put(
+        "additional-value",
+        percent(additional * 100)
+    );
 
     const o = data.optimization_metrics;
 
@@ -1008,13 +1051,10 @@ function renderSimulator() {
         o.monthly_baseline_cost_usd * (1 + growth);
 
     const recommendationSavings = Math.min(
-
         current,
-
         o.estimated_monthly_savings_usd
         * adoption
         * (1 + growth)
-
     );
 
     const remaining =
@@ -1068,7 +1108,9 @@ function renderSimulator() {
 
         xaxis: {
 
-            title: { text: "Month" },
+            title: {
+                text: "Month"
+            },
 
             dtick: 1
 
@@ -1076,7 +1118,9 @@ function renderSimulator() {
 
         yaxis: {
 
-            title: { text: "Cumulative spend" },
+            title: {
+                text: "Cumulative spend"
+            },
 
             tickprefix: "$",
 
@@ -1100,11 +1144,14 @@ function resetSimulator() {
 }
 
 
+// ==========================================
 // MACHINE LEARNING PERFORMANCE
+// ==========================================
 
 function renderPerformance() {
 
     const f = data.forecast_metrics;
+
     const a = data.anomaly_metrics;
 
     const fm = f.model_metrics;
@@ -1113,25 +1160,55 @@ function renderPerformance() {
     const am = a.model_metrics;
     const ab = a.baseline_metrics;
 
-    put("training-days", number(f.training_days));
+    put(
+        "training-days",
+        number(f.training_days)
+    );
 
-    put("testing-days", number(f.testing_days));
+    put(
+        "testing-days",
+        number(f.testing_days)
+    );
 
-    put("model-mae", money(fm.mae));
+    put(
+        "model-mae",
+        money(fm.mae)
+    );
 
-    put("model-rmse", money(fm.rmse));
+    put(
+        "model-rmse",
+        money(fm.rmse)
+    );
 
-    put("model-r2", fm.r2.toFixed(4));
+    put(
+        "model-r2",
+        fm.r2.toFixed(4)
+    );
 
-    put("training-records", number(a.training_records));
+    put(
+        "training-records",
+        number(a.training_records)
+    );
 
-    put("testing-records", number(a.testing_records));
+    put(
+        "testing-records",
+        number(a.testing_records)
+    );
 
-    put("model-precision", percent(am.precision * 100));
+    put(
+        "model-precision",
+        percent(am.precision * 100)
+    );
 
-    put("model-recall", percent(am.recall * 100));
+    put(
+        "model-recall",
+        percent(am.recall * 100)
+    );
 
-    put("model-f1", am.f1_score.toFixed(4));
+    put(
+        "model-f1",
+        am.f1_score.toFixed(4)
+    );
 
     chart("forecast-performance-chart", [
 
@@ -1150,15 +1227,22 @@ function renderPerformance() {
         )
 
     ], {
+
         barmode: "group"
+
     });
 
     const classification = (name, m, color) => ({
 
         type: "bar",
+
         name,
 
-        x: ["Precision", "Recall", "F1"],
+        x: [
+            "Precision",
+            "Recall",
+            "F1"
+        ],
 
         y: [
             m.precision,
@@ -1166,7 +1250,9 @@ function renderPerformance() {
             m.f1_score
         ],
 
-        marker: { color },
+        marker: {
+            color
+        },
 
         hovertemplate:
             "%{x}<br>%{y:.2%}<extra>%{fullData.name}</extra>"
@@ -1321,7 +1407,9 @@ function renderPerformance() {
 }
 
 
+// ==========================================
 // PAGE RENDERING
+// ==========================================
 
 function renderPage() {
 
@@ -1357,7 +1445,9 @@ function renderPage() {
 }
 
 
-// INITIALIZE CLOUDIQ
+// ==========================================
+// INITIALIZE MAIN APPLICATION
+// ==========================================
 
 function initialize() {
 
@@ -1433,3 +1523,102 @@ document.addEventListener(
     "DOMContentLoaded",
     initialize
 );
+
+
+// ==========================================
+// CLOUDIQ v1.1 MOBILE OPTIMIZATION
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const sidebar = document.querySelector(".sidebar");
+
+    const navigation = document.querySelector(".navigation");
+
+    const buttons = document.querySelectorAll(".nav-link");
+
+    if (!sidebar || !navigation || !buttons.length) return;
+
+    if (document.getElementById("mobile-navigation")) return;
+
+
+    // Create mobile navigation menu
+
+    const menu = document.createElement("select");
+
+    menu.id = "mobile-navigation";
+
+    menu.className = "mobile-navigation";
+
+    menu.setAttribute(
+        "aria-label",
+        "Dashboard section"
+    );
+
+
+    // Add all seven dashboard sections
+
+    buttons.forEach(function (button) {
+
+        const section = button.dataset.page;
+
+        menu.add(
+            new Option(titles[section], section)
+        );
+
+        button.addEventListener("click", function () {
+
+            menu.value = button.dataset.page;
+
+        });
+
+    });
+
+
+    // Set initial mobile page
+
+    menu.value = page;
+
+
+    // Enable mobile navigation
+
+    menu.addEventListener("change", function () {
+
+        showPage(menu.value);
+
+    });
+
+
+    // Insert navigation into the mobile header
+
+    navigation.before(menu);
+
+    sidebar.classList.add("mobile-ready");
+
+
+    // Handle phone rotation and screen resizing
+
+    let lastWidth = window.innerWidth;
+
+    let resizeTimer;
+
+
+    window.addEventListener("resize", function () {
+
+        if (window.innerWidth === lastWidth) return;
+
+        lastWidth = window.innerWidth;
+
+        clearTimeout(resizeTimer);
+
+        resizeTimer = setTimeout(function () {
+
+            menu.value = page;
+
+            renderPage();
+
+        }, 250);
+
+    });
+
+});
