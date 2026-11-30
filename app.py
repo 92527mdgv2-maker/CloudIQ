@@ -319,6 +319,16 @@ def missing_data(error):
 
 # START APPLICATION
 
+# CloudIQ PWA service worker (root scope)
+@app.route("/service-worker.js")
+def cloudiq_service_worker():
+    response = app.send_static_file("pwa/service-worker.js")
+    response.mimetype = "application/javascript"
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
+
+
 if __name__ == "__main__":
 
     print("=" * 50)
