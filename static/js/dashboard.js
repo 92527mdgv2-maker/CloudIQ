@@ -395,6 +395,7 @@ function renderGenerationControls(options) {
         input.max = String(options.max_total_resources);
         input.step = "1";
         input.required = true;
+        input.disabled = busy;
         input.value = String(service.default_count);
         input.dataset.service = service.name;
         input.setAttribute(
@@ -470,10 +471,12 @@ async function refreshData() {
 
     clearError();
 
-    put("loading-message", "Loading CloudIQ analytics...");
+    put("loading-message", "Restoring the original sample dataset...");
     $("loading-message").hidden = false;
 
     try {
+        await postJSON("/api/reset-data", {});
+        generationOptions = null;
         await loadDashboardData();
 
     } catch (error) {

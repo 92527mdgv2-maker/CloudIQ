@@ -2,6 +2,7 @@ from pathlib import Path
 from collections.abc import Mapping
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,12 @@ EXPECTED_OUTPUTS = (
     "anomaly_metrics.json",
     "optimization_recommendations.csv",
     "optimization_metrics.json",
+)
+
+BASELINE_OUTPUTS = tuple(
+    name
+    for name in EXPECTED_OUTPUTS
+    if name != "generation_config.json"
 )
 
 
@@ -100,6 +107,42 @@ def run_pipeline(
             os.replace(staged_data_dir / name, data_dir / name)
 
     print("\nCloudIQ data pipeline completed successfully.")
+    return 0
+
+
+def restore_baseline(project_root: Path = PROJECT_ROOT) -> int:
+    data_dir = project_root / "data"
+    baseline_dir = data_dir / "baseline"
+    missing_outputs = [
+        name
+        for name in BASELINE_OUTPUTS
+        if not (baseline_dir / name).is_file()
+    ]
+    if missing_outputs:
+        print(
+            "Baseline restore stopped: expected files are missing: "
+            + ", ".join(missing_outputs),
+            file=sys.stderr,
+        )
+        return 1
+
+    with tempfile.TemporaryDirectory(
+        prefix=".cloudiq-baseline-",
+        dir=project_root,
+    ) as temporary_dir:
+        staged_data_dir = Path(temporary_dir) / "data"
+        staged_data_dir.mkdir()
+        for name in BASELINE_OUTPUTS:
+            shutil.copy2(baseline_dir / name, staged_data_dir / name)
+
+        for existing_file in data_dir.iterdir():
+            if existing_file.is_file() or existing_file.is_symlink():
+                existing_file.unlink()
+
+        for name in BASELINE_OUTPUTS:
+            os.replace(staged_data_dir / name, data_dir / name)
+
+    print("Original CloudIQ sample dataset restored.")
     return 0
 
 

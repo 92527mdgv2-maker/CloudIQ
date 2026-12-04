@@ -24,7 +24,7 @@ from scripts.generate_data import (
     SERVICE_BASE_COSTS,
     normalize_resource_counts,
 )
-from scripts.run_pipeline import run_pipeline
+from scripts.run_pipeline import restore_baseline, run_pipeline
 
 
 app = Flask(__name__)
@@ -149,6 +149,26 @@ def generation_options():
         "max_total_resources": MAX_TOTAL_RESOURCES,
         "random_seed": generation_config.get("seed", DEFAULT_RANDOM_SEED),
     })
+
+
+@app.route("/api/reset-data", methods=["POST"])
+def reset_data_api():
+    if not generation_lock.acquire(blocking=False):
+        return jsonify({
+            "error": "Data generation is already in progress."
+        }), 409
+
+    try:
+        reset_status = restore_baseline()
+    finally:
+        generation_lock.release()
+
+    if reset_status != 0:
+        return jsonify({
+            "error": "Could not restore the original sample dataset."
+        }), 503
+
+    return jsonify({"status": "reset"})
 
 
 @app.route("/api/generate", methods=["POST"])

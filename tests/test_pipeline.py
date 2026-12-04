@@ -18,6 +18,10 @@ def test_pipeline_runs_steps_in_order_and_publishes_outputs(
     data_dir.mkdir()
     stale_file = data_dir / "stale.csv"
     stale_file.write_text("stale")
+    baseline_dir = data_dir / "baseline"
+    baseline_dir.mkdir()
+    baseline_marker = baseline_dir / "aws_billing.csv"
+    baseline_marker.write_text("baseline")
 
     calls = []
     resource_counts = {
@@ -50,6 +54,7 @@ def test_pipeline_runs_steps_in_order_and_publishes_outputs(
         for name in run_pipeline.EXPECTED_OUTPUTS
     )
     assert not stale_file.exists()
+    assert baseline_marker.read_text() == "baseline"
 
 
 def test_pipeline_stops_on_failure_and_preserves_existing_data(
@@ -78,6 +83,45 @@ def test_pipeline_stops_on_failure_and_preserves_existing_data(
     assert set(path.name for path in data_dir.iterdir()) == {
         "aws_billing.csv"
     }
+
+
+def test_restore_baseline_replaces_active_outputs(tmp_path):
+    data_dir = tmp_path / "data"
+    baseline_dir = data_dir / "baseline"
+    baseline_dir.mkdir(parents=True)
+
+    for name in run_pipeline.BASELINE_OUTPUTS:
+        (baseline_dir / name).write_text("baseline")
+    for name in run_pipeline.EXPECTED_OUTPUTS:
+        (data_dir / name).write_text("generated")
+    stale_file = data_dir / "stale.csv"
+    stale_file.write_text("stale")
+
+    result = run_pipeline.restore_baseline(project_root=tmp_path)
+
+    assert result == 0
+    assert all(
+        (data_dir / name).read_text() == "baseline"
+        for name in run_pipeline.BASELINE_OUTPUTS
+    )
+    assert not (data_dir / "generation_config.json").exists()
+    assert not stale_file.exists()
+    assert baseline_dir.is_dir()
+
+
+def test_restore_baseline_preserves_active_data_when_snapshot_is_incomplete(
+    tmp_path,
+):
+    data_dir = tmp_path / "data"
+    baseline_dir = data_dir / "baseline"
+    baseline_dir.mkdir(parents=True)
+    active_file = data_dir / "aws_billing.csv"
+    active_file.write_text("active")
+
+    result = run_pipeline.restore_baseline(project_root=tmp_path)
+
+    assert result == 1
+    assert active_file.read_text() == "active"
 
 
 def test_generator_creates_only_selected_services(tmp_path):
