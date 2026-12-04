@@ -1,0 +1,2 @@
+resource_id,service,account,region,category,recommendation,reason,recommended_action,avg_cpu_percent,avg_memory_percent,underutilized_percent,current_monthly_cost_usd,estimated_monthly_savings_usd,estimated_annual_savings_usd,optimized_monthly_cost_usd,savings_percent,priority
+cloud-0071,Amazon EBS,Testing,us-east-2,Storage Cleanup,Review unattached EBS volume,Volume remained unattached throughout the last 30 days.,Confirm the volume is no longer required. Back up required data and obtain approval before deletion.,,,0.0,250.8,250.8,3009.6,0.0,100.0,High

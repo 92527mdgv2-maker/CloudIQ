@@ -1,0 +1,26 @@
+{
+    "model": "Isolation Forest",
+    "training_records": 33500,
+    "testing_records": 3000,
+    "known_testing_anomalies": 19,
+    "detected_anomalies": 359,
+    "estimated_excess_cost_usd": 9717.34,
+    "model_metrics": {
+        "precision": 0.3392857142857143,
+        "recall": 1.0,
+        "f1_score": 0.5066666666666667,
+        "true_positives": 19,
+        "false_positives": 37,
+        "false_negatives": 0,
+        "true_negatives": 2944
+    },
+    "baseline_metrics": {
+        "precision": 0.7037037037037037,
+        "recall": 1.0,
+        "f1_score": 0.8260869565217391,
+        "true_positives": 19,
+        "false_positives": 8,
+        "false_negatives": 0,
+        "true_negatives": 2973
+    }
+}
