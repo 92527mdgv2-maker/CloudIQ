@@ -153,6 +153,24 @@ def test_generation_options_use_current_generation_config(
     } == resource_counts
 
 
+def test_reset_data_restores_baseline(client, monkeypatch):
+    monkeypatch.setattr(app_module, "restore_baseline", lambda: 0)
+
+    response = client.post("/api/reset-data")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "reset"}
+
+
+def test_reset_data_reports_restore_failure(client, monkeypatch):
+    monkeypatch.setattr(app_module, "restore_baseline", lambda: 1)
+
+    response = client.post("/api/reset-data")
+
+    assert response.status_code == 503
+    assert "Could not restore" in response.get_json()["error"]
+
+
 def test_generate_data_passes_valid_resource_counts(client, monkeypatch):
     resource_counts = {
         service: 0

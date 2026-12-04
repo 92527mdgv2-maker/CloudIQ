@@ -52,6 +52,8 @@ Regenerate synthetic billing and utilization data from the dashboard using
 a new random seed each run
 Select AWS service types and resource counts
 Generate up to 250 resources per dataset
+Refresh Data restores the original 100-resource sample; generated data is
+shown until Refresh Data is used again or the page is reloaded
 
 
 ### Executive Overview
@@ -320,6 +322,7 @@ http://127.0.0.1:5050
 | / | Main dashboard |
 | /api/health | System health check |
 | /api/generation-options | Available services and resource limit |
+| /api/reset-data | Restore the original sample dataset |
 | /api/generate | Regenerate data for selected service counts |
 | /api/dashboard | Complete dashboard analytics |
 | /api/forecast | Cost forecasting results |
